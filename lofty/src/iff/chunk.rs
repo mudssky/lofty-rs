@@ -291,18 +291,3 @@ impl<R: Read> Read for Chunk<'_, R> {
 		Ok(bytes_read)
 	}
 }
-
-impl<R: Seek> Seek for Chunk<'_, R> {
-	fn seek(&mut self, pos: SeekFrom) -> std::io::Result<u64> {
-		let old_limit = self.reader.limit();
-		let ret = self.reader.seek(pos)?;
-		let new_limit = self.reader.limit();
-
-		let delta = (old_limit as i64) - (new_limit as i64);
-
-		*self.file_remaining_size = (*self.file_remaining_size as i64 - delta) as u64;
-		*self.chunk_remaining_size = (i64::from(*self.chunk_remaining_size) - delta) as u32;
-
-		Ok(ret)
-	}
-}
